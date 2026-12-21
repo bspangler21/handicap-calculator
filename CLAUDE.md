@@ -5,10 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev       # Start dev server (Vite HMR)
-npm run build     # Type-check + production build (tsc -b && vite build)
-npm run lint      # ESLint
-npm run preview   # Preview production build locally
+bun run dev       # Start dev server (Vite HMR)
+bun run build     # Type-check + production build (tsc -b && vite build)
+bun run lint      # ESLint
+bun run preview   # Preview production build locally
 ```
 
 No test runner is configured in this project.

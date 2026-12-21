@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.4",
   "type": "module",
+  "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -54,8 +55,5 @@
   },
   "lint-staged": {
     "*.{js,ts,tsx,css,json,md}": "prettier --write"
-  },
-  "allowScripts": {
-    "msw@2.14.2": true
   }
 }
