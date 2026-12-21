@@ -2,6 +2,10 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { IEntry } from "../types/IEntry";
 
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
 function effectiveScore(entry: IEntry): number {
   return entry.isNineHole ? entry.score * 2 : entry.score;
 }
@@ -24,8 +28,4 @@ export function calculateHandicap(scores: IEntry[]) {
 
   const handicap = differentials.reduce((sum, d) => sum + d, 0) / differentials.length;
   return Math.round(handicap * 10) / 10; // Round to 1 decimal place
-}
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
 }
