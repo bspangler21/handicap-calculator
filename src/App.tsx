@@ -3,7 +3,7 @@ import { ModeToggle } from "@/components/ModeToggle";
 import { ImportResultMessageBar } from "@/components/ImportResultMessageBar";
 import { Button } from "@/components/ui/button";
 import { calculateHandicap } from "@/lib/utils";
-import { COLUMN_HEADERS, CSV_HEADERS } from "@/lib/constants";
+import { COLUMN_HEADERS, CSV_HEADERS, DEFAULT_SORT_KEY, DEFAULT_SORT_ORDER } from "@/lib/constants";
 import { useFileImport } from "@/hooks/useFileImport";
 import { ThemeProvider } from "@/providers/theme-provider";
 import type { IEntry } from "@/types/IEntry";
@@ -15,6 +15,7 @@ import { EntryRow } from "@/components/EntryRow";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SORT_KEY_OPTIONS, SORT_ORDER_OPTIONS } from "@/types/sort";
 import { Label } from "@/components/ui/label";
+import { useSortedData } from "@/hooks/useSortedData";
 
 const mockEntries: IEntry[] = mockScores;
 const VERSION = `v1.0.${versionData.version}`;
@@ -35,9 +36,8 @@ export function App() {
   const [entries, setEntries] = React.useState<IEntry[]>(createInitialEntries);
   const [handicapVisible, setHandicapVisible] = React.useState(false);
   const [importResult, setImportResult] = React.useState<IFileImportResult | null>(null);
-  const [sortKey, setSortKey] = useState("date");
-  const [sortOrder, setSortOrder] = useState("asc");
 
+  const sortedEntries = useSortedData(entries, DEFAULT_SORT_KEY);
   const handleImport = React.useCallback((result: IFileImportResult) => {
     setImportResult(result);
     if (result.imported.length > 0) {
@@ -146,7 +146,7 @@ export function App() {
             <div className="flex items-center justify-center">
               <Label className="flex w-full items-center text-sm text-muted">
                 <span className="w-[75px]">Sort By</span>
-                <Select items={SORT_KEY_OPTIONS} value={sortKey} onValueChange={(v) => setSortKey(v ?? "date")}>
+                <Select items={SORT_KEY_OPTIONS} value={sortedEntries.sortKey} onValueChange={(v) => sortedEntries.setSortKey(v ?? DEFAULT_SORT_KEY)}>
                   <SelectTrigger className="flex flex-1 bg-muted! text-muted-foreground md:max-w-[250px] md:min-w-[250px]">
                     <SelectValue />
                   </SelectTrigger>
@@ -165,7 +165,11 @@ export function App() {
             <div className="flex items-center justify-center">
               <Label className="flex w-full items-center text-sm text-muted">
                 <span className="w-[75px]">Sort Order</span>
-                <Select items={SORT_ORDER_OPTIONS} value={sortOrder} onValueChange={(v) => setSortOrder(v ?? "asc")}>
+                <Select
+                  items={SORT_ORDER_OPTIONS}
+                  value={sortedEntries.sortOrder}
+                  onValueChange={(v) => sortedEntries.setSortOrder(v ?? DEFAULT_SORT_ORDER)}
+                >
                   <SelectTrigger className="flex flex-1 bg-muted! text-muted-foreground md:max-w-[250px] md:min-w-[250px]">
                     <SelectValue />
                   </SelectTrigger>
@@ -181,6 +185,17 @@ export function App() {
                 </Select>
               </Label>
             </div>
+            <div>
+              <Button
+                onClick={() => {
+                  sortedEntries.setSortKey(DEFAULT_SORT_KEY);
+                  sortedEntries.setSortOrder(DEFAULT_SORT_ORDER);
+                }}
+                disabled={sortedEntries.sortKey === DEFAULT_SORT_KEY && sortedEntries.sortOrder === DEFAULT_SORT_ORDER}
+              >
+                Reset Sort
+              </Button>
+            </div>
           </div>
 
           <section className="flex flex-1 flex-col">
@@ -193,7 +208,7 @@ export function App() {
               ))}
             </div>
 
-            {entries.map((entry) => (
+            {sortedEntries.sorted.map((entry) => (
               <EntryRow
                 key={entry.id}
                 entry={entry}

@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { IEntry } from "../types/IEntry";
+import type { SortKey, SortOrder } from "@/types/sort";
 
 // Auto-generated functions
 export function cn(...inputs: ClassValue[]) {
@@ -28,6 +29,26 @@ export function calculateHandicap(scores: IEntry[]) {
   return Math.round(handicap * 10) / 10; // Round to 1 decimal place
 }
 
+function compareBy<T, K extends keyof T>(a: T, b: T, sortKey: K): number {
+  const aValue = a[sortKey];
+  const bValue = b[sortKey];
+
+  if (aValue instanceof Date && bValue instanceof Date) {
+    return aValue.getTime() - bValue.getTime();
+  }
+
+  if (typeof aValue === "string" && typeof bValue === "string") {
+    return aValue.localeCompare(bValue);
+  }
+
+  return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+}
+
 function effectiveScore(entry: IEntry): number {
   return entry.isNineHole ? entry.score * 2 : entry.score;
+}
+
+export function sortData<T, K extends keyof T>(data: T[], sortKey: K, sortOrder: SortOrder): T[] {
+  const direction = sortOrder === "asc" ? 1 : -1;
+  return [...data].sort((a, b) => direction * compareBy(a, b, sortKey));
 }

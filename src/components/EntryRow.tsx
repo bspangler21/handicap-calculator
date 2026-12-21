@@ -26,6 +26,7 @@ const INPUT_FIELD_CLASS = "w-full rounded border border-input-border bg-input-bg
 export function EntryRow({ entry, onUpdate, onRemove, onResetHandicap }: EntryRowProps) {
   const [open, setOpen] = React.useState(false);
   const [month, setMonth] = React.useState<Date>(entry.date);
+  const [courseNameInput, setCourseNameInput] = React.useState<string | undefined>(undefined);
   const [dateInput, setDateInput] = React.useState(() => formatDate(entry.date));
   const [courseRatingInput, setCourseRatingInput] = React.useState<string | undefined>(undefined);
   const [slopeRatingInput, setSlopeRatingInput] = React.useState<string | undefined>(undefined);
@@ -112,8 +113,12 @@ export function EntryRow({ entry, onUpdate, onRemove, onResetHandicap }: EntryRo
         <label className={INPUT_LABEL_CLASS}>Course Name</label>
         <Input
           type="text"
-          value={entry.courseName}
-          onChange={(e) => onUpdate(entry.id, "courseName", e.target.value)}
+          value={courseNameInput ?? entry.courseName}
+          onChange={(e) => setCourseNameInput(e.target.value)}
+          onBlur={() => {
+            if (courseNameInput !== undefined) onUpdate(entry.id, "courseName", courseNameInput);
+            setCourseNameInput(undefined);
+          }}
           className={INPUT_FIELD_CLASS}
         />
       </div>
