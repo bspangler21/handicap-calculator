@@ -2,14 +2,12 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { IEntry } from "../types/IEntry";
 
+// Auto-generated functions
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-function effectiveScore(entry: IEntry): number {
-  return entry.isNineHole ? entry.score * 2 : entry.score;
-}
-
+// Custom functions
 export function calculateHandicap(scores: IEntry[]) {
   // Take the 6 most recent rounds. Clone first — sort mutates in place, and we
   // must not reorder the caller's array.
@@ -28,4 +26,8 @@ export function calculateHandicap(scores: IEntry[]) {
 
   const handicap = differentials.reduce((sum, d) => sum + d, 0) / differentials.length;
   return Math.round(handicap * 10) / 10; // Round to 1 decimal place
+}
+
+function effectiveScore(entry: IEntry): number {
+  return entry.isNineHole ? entry.score * 2 : entry.score;
 }
