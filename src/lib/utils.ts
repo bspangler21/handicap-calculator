@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { IEntry } from "../types/IEntry";
-import type { SortKey, SortOrder } from "@/types/sort";
+import type { SortOrder } from "@/types/sort";
 
 // Auto-generated functions
 export function cn(...inputs: ClassValue[]) {
@@ -41,7 +41,11 @@ function compareBy<T, K extends keyof T>(a: T, b: T, sortKey: K): number {
     return aValue.localeCompare(bValue);
   }
 
-  return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+  if (typeof aValue === "number" && typeof bValue === "number") {
+    return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+  }
+
+  return String(aValue).localeCompare(String(bValue));
 }
 
 function effectiveScore(entry: IEntry): number {
