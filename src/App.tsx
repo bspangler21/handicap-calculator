@@ -3,15 +3,19 @@ import { ModeToggle } from "@/components/ModeToggle";
 import { ImportResultMessageBar } from "@/components/ImportResultMessageBar";
 import { Button } from "@/components/ui/button";
 import { calculateHandicap } from "@/lib/utils";
-import { COLUMN_HEADERS, CSV_HEADERS } from "@/lib/constants";
+import { COLUMN_HEADERS, CSV_HEADERS, DEFAULT_SORT_KEY, DEFAULT_SORT_ORDER } from "@/lib/constants";
 import { useFileImport } from "@/hooks/useFileImport";
 import { ThemeProvider } from "@/providers/theme-provider";
 import type { IEntry } from "@/types/IEntry";
 import type { IFileImportResult } from "@/types/IFileImportResult";
 import versionData from "@/version.json";
 import { Download, Plus, Upload } from "lucide-react";
-import { mockScores } from "./mockData/mockScores";
+import { mockScores } from "@/mockData/mockScores";
 import { EntryRow } from "@/components/EntryRow";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SORT_KEY_OPTIONS, SORT_ORDER_OPTIONS } from "@/types/sort";
+import { Label } from "@/components/ui/label";
+import { useSortedData } from "@/hooks/useSortedData";
 
 const mockEntries: IEntry[] = mockScores;
 const VERSION = `v1.0.${versionData.version}`;
@@ -33,6 +37,7 @@ export function App() {
   const [handicapVisible, setHandicapVisible] = React.useState(false);
   const [importResult, setImportResult] = React.useState<IFileImportResult | null>(null);
 
+  const sortedEntries = useSortedData(entries, DEFAULT_SORT_KEY);
   const handleImport = React.useCallback((result: IFileImportResult) => {
     setImportResult(result);
     if (result.imported.length > 0) {
@@ -137,6 +142,62 @@ export function App() {
             </p>
           </section>
 
+          <div className="mb-2 grid min-h-[60px] w-full grid-cols-2 items-center gap-4 rounded-lg border border-foreground bg-gray-400 px-2 py-2 md:flex md:flex-row">
+            <div className="flex items-center justify-center">
+              <Label className="flex w-full items-center text-sm text-muted">
+                <span className="w-[75px]">Sort By</span>
+                <Select items={SORT_KEY_OPTIONS} value={sortedEntries.sortKey} onValueChange={(v) => sortedEntries.setSortKey(v ?? DEFAULT_SORT_KEY)}>
+                  <SelectTrigger className="flex flex-1 bg-muted! text-muted-foreground md:max-w-[250px] md:min-w-[250px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {Object.entries(SORT_KEY_OPTIONS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Label>
+            </div>
+            <div className="flex items-center justify-center">
+              <Label className="flex w-full items-center text-sm text-muted">
+                <span className="w-[75px]">Sort Order</span>
+                <Select
+                  items={SORT_ORDER_OPTIONS}
+                  value={sortedEntries.sortOrder}
+                  onValueChange={(v) => sortedEntries.setSortOrder(v ?? DEFAULT_SORT_ORDER)}
+                >
+                  <SelectTrigger className="flex flex-1 bg-muted! text-muted-foreground md:max-w-[250px] md:min-w-[250px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {Object.entries(SORT_ORDER_OPTIONS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Label>
+            </div>
+            <div>
+              <Button
+                onClick={() => {
+                  sortedEntries.setSortKey(DEFAULT_SORT_KEY);
+                  sortedEntries.setSortOrder(DEFAULT_SORT_ORDER);
+                }}
+                disabled={sortedEntries.sortKey === DEFAULT_SORT_KEY && sortedEntries.sortOrder === DEFAULT_SORT_ORDER}
+              >
+                Reset Sort
+              </Button>
+            </div>
+          </div>
+
           <section className="flex flex-1 flex-col">
             <div className="hidden w-full flex-row gap-10 px-1 py-1 sm:flex">
               <div className="w-10 min-w-10 shrink-0" />
@@ -147,7 +208,7 @@ export function App() {
               ))}
             </div>
 
-            {entries.map((entry) => (
+            {sortedEntries.sorted.map((entry) => (
               <EntryRow
                 key={entry.id}
                 entry={entry}

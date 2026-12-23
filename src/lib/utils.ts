@@ -1,11 +1,14 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { IEntry } from "../types/IEntry";
+import type { SortOrder } from "@/types/sort";
 
-function effectiveScore(entry: IEntry): number {
-  return entry.isNineHole ? entry.score * 2 : entry.score;
+// Auto-generated functions
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
 }
 
+// Custom functions
 export function calculateHandicap(scores: IEntry[]) {
   // Take the 6 most recent rounds. Clone first — sort mutates in place, and we
   // must not reorder the caller's array.
@@ -26,6 +29,30 @@ export function calculateHandicap(scores: IEntry[]) {
   return Math.round(handicap * 10) / 10; // Round to 1 decimal place
 }
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+function compareBy<T, K extends keyof T>(a: T, b: T, sortKey: K): number {
+  const aValue = a[sortKey];
+  const bValue = b[sortKey];
+
+  if (aValue instanceof Date && bValue instanceof Date) {
+    return aValue.getTime() - bValue.getTime();
+  }
+
+  if (typeof aValue === "string" && typeof bValue === "string") {
+    return aValue.localeCompare(bValue);
+  }
+
+  if (typeof aValue === "number" && typeof bValue === "number") {
+    return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+  }
+
+  return String(aValue).localeCompare(String(bValue));
+}
+
+function effectiveScore(entry: IEntry): number {
+  return entry.isNineHole ? entry.score * 2 : entry.score;
+}
+
+export function sortData<T, K extends keyof T>(data: T[], sortKey: K, sortOrder: SortOrder): T[] {
+  const direction = sortOrder === "asc" ? 1 : -1;
+  return [...data].sort((a, b) => direction * compareBy(a, b, sortKey));
 }
