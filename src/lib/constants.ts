@@ -6,3 +6,5 @@ export const CSV_HEADERS = [...COLUMN_HEADERS, "9 Hole"];
 
 export const DEFAULT_SORT_KEY: SortKey = "date";
 export const DEFAULT_SORT_ORDER: SortOrder = "asc";
+
+export const ENTRY_STORAGE_KEY = "handicap-entries";

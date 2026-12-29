@@ -1,4 +1,4 @@
-import React from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ModeToggle } from "@/components/ModeToggle";
 import { ImportResultMessageBar } from "@/components/ImportResultMessageBar";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { SORT_KEY_OPTIONS, SORT_ORDER_OPTIONS } from "@/types/sort";
 import { Label } from "@/components/ui/label";
 import { useSortedData } from "@/hooks/useSortedData";
+import { ENTRY_STORAGE_KEY } from "@/lib/constants";
 
 const mockEntries: IEntry[] = mockScores;
 const VERSION = `v1.0.${versionData.version}`;
@@ -30,15 +31,26 @@ const EMPTY_ENTRY = (): IEntry => ({
   isNineHole: false,
 });
 
-const createInitialEntries = (): IEntry[] => (window.location.hostname === "localhost" ? [...mockEntries] : [EMPTY_ENTRY()]);
+const isDevEnvironment = import.meta.env.DEV;
 
 export function App() {
-  const [entries, setEntries] = React.useState<IEntry[]>(createInitialEntries);
-  const [handicapVisible, setHandicapVisible] = React.useState(false);
-  const [importResult, setImportResult] = React.useState<IFileImportResult | null>(null);
+  const [entries, setEntries] = useState<IEntry[]>(() => {
+    const storedEntries = localStorage.getItem(ENTRY_STORAGE_KEY);
+    if (storedEntries) {
+      const parsedStoredEntries = JSON.parse(storedEntries) as (Omit<IEntry, "date"> & { date: string })[];
+      return parsedStoredEntries.map((entry) => ({
+        ...entry,
+        date: new Date(entry.date),
+      }));
+    }
+    return isDevEnvironment ? [...mockEntries] : [EMPTY_ENTRY()];
+  });
+  const [handicapVisible, setHandicapVisible] = useState(false);
+  const [importResult, setImportResult] = useState<IFileImportResult | null>(null);
 
   const sortedEntries = useSortedData(entries, DEFAULT_SORT_KEY);
-  const handleImport = React.useCallback((result: IFileImportResult) => {
+
+  const handleImport = useCallback((result: IFileImportResult) => {
     setImportResult(result);
     if (result.imported.length > 0) {
       setEntries(result.imported);
@@ -47,6 +59,10 @@ export function App() {
   }, []);
 
   const { fileInputRef, triggerFilePicker, handleFileChange } = useFileImport(handleImport);
+
+  useEffect(() => {
+    localStorage.setItem(ENTRY_STORAGE_KEY, JSON.stringify(entries));
+  }, [entries]);
 
   const exportData = () => {
     let csvContent = `${CSV_HEADERS.join(",")}\n`;

@@ -1,4 +1,4 @@
-import React from "react";
+import { useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon, Trash2 } from "lucide-react";
@@ -24,13 +24,13 @@ const INPUT_LABEL_CLASS = "mb-1 text-sm font-semibold sm:hidden";
 const INPUT_FIELD_CLASS = "w-full rounded border border-input-border bg-input-bg px-2 py-1 text-input-text";
 
 export function EntryRow({ entry, onUpdate, onRemove, onResetHandicap }: EntryRowProps) {
-  const [open, setOpen] = React.useState(false);
-  const [month, setMonth] = React.useState<Date>(entry.date);
-  const [courseNameInput, setCourseNameInput] = React.useState<string | undefined>(undefined);
-  const [dateInput, setDateInput] = React.useState(() => formatDate(entry.date));
-  const [courseRatingInput, setCourseRatingInput] = React.useState<string | undefined>(undefined);
-  const [slopeRatingInput, setSlopeRatingInput] = React.useState<string | undefined>(undefined);
-  const [scoreInput, setScoreInput] = React.useState<string | undefined>(undefined);
+  const [open, setOpen] = useState(false);
+  const [month, setMonth] = useState<Date>(entry.date);
+  const [courseNameInput, setCourseNameInput] = useState<string | undefined>(undefined);
+  const [dateInput, setDateInput] = useState(() => formatDate(entry.date));
+  const [courseRatingInput, setCourseRatingInput] = useState<string | undefined>(undefined);
+  const [slopeRatingInput, setSlopeRatingInput] = useState<string | undefined>(undefined);
+  const [scoreInput, setScoreInput] = useState<string | undefined>(undefined);
 
   return (
     <div className="mb-2 flex w-full flex-col gap-2 rounded-md bg-surface p-1 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:mb-5 sm:flex-row sm:items-stretch sm:gap-10">
