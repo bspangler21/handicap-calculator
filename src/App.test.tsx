@@ -1,10 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { App } from "@/App";
 import { mockScores } from "@/mockData/mockScores";
 
 const [pebble, stAndrews, augusta] = mockScores.map((entry) => entry.courseName);
+
+afterEach(() => localStorage.clear());
 
 describe("sorting entries", () => {
   it.each([
@@ -23,8 +25,33 @@ describe("sorting entries", () => {
     await user.click(screen.getByRole("combobox", { name: /Sort Order/, hidden: false }));
     await user.click(await screen.findByRole("option", { name: order, hidden: false }));
 
-    // render, pick both dropdowns
+    // Render, pick both dropdowns
     const courseInputs = screen.getAllByDisplayValue((value) => expected.includes(value));
     expect(courseInputs.map((input) => (input as HTMLInputElement).value)).toEqual(expected);
+  });
+});
+
+describe("persisting entries", () => {
+  it("restores edited entries after a refresh", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
+    // Edit the first row
+    const courseInput = screen.getByDisplayValue(pebble);
+    await user.clear(courseInput);
+    await user.type(courseInput, "Torrey Pines");
+
+    const dateInput = screen.getAllByPlaceholderText("June 01, 2025")[0];
+    await user.clear(dateInput);
+    await user.type(dateInput, "06/01/2025");
+    await user.tab();
+
+    // Refresh
+    unmount();
+    render(<App />);
+
+    expect(screen.getByDisplayValue("Torrey Pines")).toBeDefined();
+    expect(screen.getByDisplayValue("06/01/2025")).toBeDefined();
+    expect(screen.queryByDisplayValue(pebble)).toBeNull();
   });
 });
