@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ModeToggle } from "@/components/ModeToggle";
 import { ImportResultMessageBar } from "@/components/ImportResultMessageBar";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ const EMPTY_ENTRY = (): IEntry => ({
 const isDevEnvironment = import.meta.env.DEV;
 
 export function App() {
-  const [entries, setEntries] = React.useState<IEntry[]>(() => {
+  const [entries, setEntries] = useState<IEntry[]>(() => {
     const storedEntries = localStorage.getItem(ENTRY_STORAGE_KEY);
     if (storedEntries) {
       const parsedStoredEntries = JSON.parse(storedEntries) as (Omit<IEntry, "date"> & { date: string })[];
@@ -45,12 +45,12 @@ export function App() {
     }
     return isDevEnvironment ? [...mockEntries] : [EMPTY_ENTRY()];
   });
-  const [handicapVisible, setHandicapVisible] = React.useState(false);
-  const [importResult, setImportResult] = React.useState<IFileImportResult | null>(null);
+  const [handicapVisible, setHandicapVisible] = useState(false);
+  const [importResult, setImportResult] = useState<IFileImportResult | null>(null);
 
   const sortedEntries = useSortedData(entries, DEFAULT_SORT_KEY);
 
-  const handleImport = React.useCallback((result: IFileImportResult) => {
+  const handleImport = useCallback((result: IFileImportResult) => {
     setImportResult(result);
     if (result.imported.length > 0) {
       setEntries(result.imported);
