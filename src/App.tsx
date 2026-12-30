@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Footer } from "@/components/Footer";
 import { ModeToggle } from "@/components/ModeToggle";
 import { ImportResultMessageBar } from "@/components/ImportResultMessageBar";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,6 @@ import { useFileImport } from "@/hooks/useFileImport";
 import { ThemeProvider } from "@/providers/theme-provider";
 import type { IEntry } from "@/types/IEntry";
 import type { IFileImportResult } from "@/types/IFileImportResult";
-import versionData from "@/version.json";
 import { Download, Plus, Upload } from "lucide-react";
 import { mockScores } from "@/mockData/mockScores";
 import { EntryRow } from "@/components/EntryRow";
@@ -19,7 +19,6 @@ import { useSortedData } from "@/hooks/useSortedData";
 import { ENTRY_STORAGE_KEY } from "@/lib/constants";
 
 const mockEntries: IEntry[] = mockScores;
-const VERSION = `v1.0.${versionData.version}`;
 
 const EMPTY_ENTRY = (): IEntry => ({
   id: crypto.randomUUID(),
@@ -98,7 +97,7 @@ export function App() {
 
   return (
     <ThemeProvider defaultTheme="light" storageKey="theme">
-      <div className="inline-flex min-h-screen w-full flex-col bg-app-background text-app-foreground">
+      <div className="flex h-dvh w-full flex-col bg-app-background text-app-foreground">
         <header className="flex min-h-12.5 w-full items-center justify-between bg-primary px-3 text-primary-foreground">
           <h1 className="text-base font-semibold sm:text-xl">Golf Handicap Calculator</h1>
           <div className="flex items-center gap-2">
@@ -136,7 +135,7 @@ export function App() {
           />
         )}
 
-        <main className="flex flex-1 flex-col overflow-y-auto px-2 py-2">
+        <main className="relative flex flex-1 flex-col overflow-y-auto px-2 py-2">
           <section className="mb-5 px-2">
             <p className="p-2 text-lg font-semibold">To get started, add at least one entry, then click "Calculate Handicap".</p>
             <p className="mb-5 p-2">
@@ -158,7 +157,7 @@ export function App() {
             </p>
           </section>
 
-          <div className="mb-2 grid min-h-[60px] w-full grid-cols-2 items-center gap-4 rounded-lg border border-foreground bg-gray-400 px-2 py-2 md:flex md:flex-row">
+          <div className="mb-2 grid min-h-[60px] w-full shrink-0 grid-cols-2 items-center gap-4 rounded-lg border border-foreground bg-gray-400 px-2 py-2 md:flex md:flex-row">
             <div className="flex items-center justify-center">
               <Label className="flex w-full items-center text-sm text-muted">
                 <span className="w-[75px]">Sort By</span>
@@ -263,9 +262,7 @@ export function App() {
           </section>
         </main>
 
-        <footer className="flex min-h-12.5 w-full items-center bg-primary">
-          <p className="ml-auto pr-2 text-base leading-none text-primary-foreground">{VERSION}</p>
-        </footer>
+        <Footer />
       </div>
       <input ref={fileInputRef} type="file" accept=".csv" className="hidden" onChange={handleFileChange} aria-label="CSV file input" />
     </ThemeProvider>
