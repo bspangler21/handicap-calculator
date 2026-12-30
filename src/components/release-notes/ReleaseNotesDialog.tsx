@@ -16,7 +16,7 @@ export function ReleaseNotesDialog({ onClose }: ReleaseNotesDialogProps) {
         }
       }}
     >
-      <DialogContent className="flex h-[85dvh] max-h-192 flex-col overflow-hidden sm:max-w-lg">
+      <DialogContent className="flex h-[85dvh] max-h-192 flex-col overflow-hidden sm:max-w-2xl">
         <DialogTitle className="text-2xl font-bold">What's New?</DialogTitle>
         <div className="overflow-y-auto">
           <ReleaseNotesContent content={releaseNotes} />
