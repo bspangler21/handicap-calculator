@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Footer } from "@/components/Footer";
 import { ModeToggle } from "@/components/ModeToggle";
 import { ImportResultMessageBar } from "@/components/ImportResultMessageBar";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,6 @@ import { useFileImport } from "@/hooks/useFileImport";
 import { ThemeProvider } from "@/providers/theme-provider";
 import type { IEntry } from "@/types/IEntry";
 import type { IFileImportResult } from "@/types/IFileImportResult";
-import versionData from "@/version.json";
 import { Download, Plus, Upload } from "lucide-react";
 import { mockScores } from "@/mockData/mockScores";
 import { EntryRow } from "@/components/EntryRow";
@@ -19,7 +19,6 @@ import { useSortedData } from "@/hooks/useSortedData";
 import { ENTRY_STORAGE_KEY } from "@/lib/constants";
 
 const mockEntries: IEntry[] = mockScores;
-const VERSION = `v1.0.${versionData.version}`;
 
 const EMPTY_ENTRY = (): IEntry => ({
   id: crypto.randomUUID(),
@@ -263,9 +262,7 @@ export function App() {
           </section>
         </main>
 
-        <footer className="flex min-h-12.5 w-full items-center bg-primary">
-          <p className="ml-auto pr-2 text-base leading-none text-primary-foreground">{VERSION}</p>
-        </footer>
+        <Footer />
       </div>
       <input ref={fileInputRef} type="file" accept=".csv" className="hidden" onChange={handleFileChange} aria-label="CSV file input" />
     </ThemeProvider>
