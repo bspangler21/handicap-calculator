@@ -1,4 +1,4 @@
-## v1.6.0
+## v1.0.6
 
 - Added this **What's New?** section to better showcase the features being added to the app.
 - Fixed a bug where the header and footer would scroll too, not just the content.
